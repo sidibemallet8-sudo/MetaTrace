@@ -2,48 +2,33 @@
 
 **UNDERSTAND EVERY ACTION. PROVE EVERY CAUSE.**
 
-Evidence-oriented observability foundation for connecting observed runtime behavior with source and software changes. This is an early self-hosted MVP, not a finished production product.
+Base d’observabilité orientée preuves, conçue pour rapprocher les traces d’exécution du contexte du code et des changements logiciels. Il s’agit d’un MVP auto-hébergé précoce, pas d’un produit fini de production.
 
-## Run locally
+## Démarrer aujourd’hui
 
-Backend requires Python 3.11+:
-
-```bash
-cd backend
-python -m venv .venv
-# Linux/macOS: source .venv/bin/activate
-# Windows PowerShell: .venv\\Scripts\\Activate.ps1
-pip install -e ".[test]"
-uvicorn app.main:app --reload
-```
-
-Frontend requires Node.js 20+:
+Suivre le [guide de démarrage et de rendu](docs/READY-TO-RUN.md). Avec Docker Desktop lancé, exécuter à la racine du dépôt :
 
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up --build -d
 ```
 
-Open `http://localhost:5173`; API docs: `http://localhost:8000/docs`. Alternatively, run `docker compose up --build` and open `http://localhost:8080`.
+Ouvrir `http://localhost:8080` ; documentation API : `http://localhost:8000/docs`.
 
-## Current features
+## Fonctionnalités
 
-- OTLP HTTP JSON ingestion at `POST /api/v1/otlp/v1/traces`, payload size limit and duplicate span protection.
-- SQLAlchemy-backed local trace/span persistence and trace list/detail endpoints.
-- Project creation/listing and local Git repository registration/listing.
-- Read-only repository files, Python AST and basic JS/TS symbol inspection, and Git commit history.
-- API-backed React dashboard, trace detail, project and repository management screens.
-- Docker Compose local deployment and initial backend tests.
+- Réception OTLP HTTP/JSON, limite de taille et déduplication des spans.
+- Persistance locale SQLAlchemy et endpoints de liste/détail des traces.
+- Création de projets et enregistrement de dépôts Git locaux.
+- Exploration en lecture seule des fichiers, symboles statiques et commits.
+- Interface React de tableau de bord, traces, projets et dépôts.
+- Déploiement local Docker Compose.
 
-Set `DATABASE_URL`, `CORS_ORIGINS`, `REPOSITORY_ROOT`, and `OTLP_MAX_PAYLOAD_BYTES` in the environment. Repository paths must resolve beneath `REPOSITORY_ROOT`. The Compose setup mounts `./repositories` read-only into the API container.
+## Sécurité et limites
 
-## Limitations and evidence discipline
+Docker Compose limite les ports à la machine locale et monte les dépôts en lecture seule. Pas d’authentification ni de contrôle par utilisateur : ne pas exposer à un réseau non fiable. Retirer les secrets et données personnelles des traces. OTLP protobuf, migrations, rétention, registre d’investigation, métadonnées de déploiement et corrélation runtime-fonction ne sont pas implémentés. Un symbole statique ne prouve pas qu’il a été exécuté ; un commit proche ne prouve pas la causalité.
 
-OTLP protobuf, authentication/multi-tenancy, schema migrations, retention enforcement, a full investigation/evidence ledger, deployment metadata and runtime-to-function correlation remain unimplemented. Static symbols do not prove execution; a nearby commit does not prove cause. Do not expose this unauthenticated MVP to untrusted networks. Redact sensitive telemetry before ingestion.
+Consulter [l’installation](docs/INSTALLATION.md), [l’API](docs/API.md), [la sécurité](docs/SECURITY.md) et [la feuille de route](docs/ROADMAP.md).
 
-See [installation](docs/INSTALLATION.md), [security](docs/SECURITY.md), [data model](docs/DATA_MODEL.md), and [roadmap](docs/ROADMAP.md).
+## Licence
 
-## License
-
-See [LICENSE](LICENSE). All rights are reserved; written authorization is required for use.
+Voir [LICENSE](LICENSE). Tous droits réservés ; une autorisation écrite est nécessaire.
