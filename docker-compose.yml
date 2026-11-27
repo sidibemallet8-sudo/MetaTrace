@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: sqlite:////data/metatrace.db
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8080
+      REPOSITORY_ROOT: /repositories
+    volumes:
+      - metatrace-data:/data
+      - ./repositories:/repositories:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+  web:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports: ["8080:80"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  metatrace-data:
